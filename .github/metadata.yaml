@@ -1,0 +1,10 @@
+# .github/metadata.yaml
+description: "The DWARF debugging format of dwarfstd.org: the line number program of versions 2 to 5, read from its bytes into rows of address, file, line and column."
+topics:
+  - dwarf
+  - debugging
+  - line-table
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: standards
