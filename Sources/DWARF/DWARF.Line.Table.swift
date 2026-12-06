@@ -57,10 +57,12 @@ extension DWARF.Line.Table {
         case 0x0A: try reader.skip(Int(try reader.integer(width: 1)))
         case 0x03: try reader.skip(Int(try reader.integer(width: 2)))
         case 0x04: try reader.skip(Int(try reader.integer(width: 4)))
+
         case 0x09:
             let length = try reader.unsigned()
             guard length <= UInt64(reader.remaining) else { throw .truncated }
             try reader.skip(Int(length))
+
         default: throw .form(form)
         }
         return .other

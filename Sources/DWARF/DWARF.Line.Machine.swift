@@ -66,22 +66,31 @@ extension DWARF.Line.Machine {
         switch opcode {
         case 1:
             append()
+
         case 2:
             advance(operations: try reader.unsigned())
+
         case 3:
             line &+= UInt64(bitPattern: try reader.signed())
+
         case 4:
             file = try reader.unsigned()
+
         case 5:
             column = try reader.unsigned()
+
         case 6:
             isStatement.toggle()
+
         case 8:
             advance(operations: UInt64((255 - header.opcodeBase) / header.lineRange))
+
         case 9:
             address &+= try reader.integer(width: 2)
+
         case 7, 10, 11:
             break
+
         default:
             let index = Int(opcode) - 1
             let operands = index < header.operands.count ? header.operands[index] : 0
@@ -101,11 +110,14 @@ extension DWARF.Line.Machine {
         case 1:
             append(isSequenceEnd: true)
             reset()
+
         case 2:
             address = try reader.integer(width: Int(length) - 1)
+
         case 3:
             let name = try reader.string()
             files.append(DWARF.Line.File(name: name, directory: try reader.unsigned()))
+
         default:
             break
         }
