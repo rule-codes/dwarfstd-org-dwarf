@@ -7,4 +7,5 @@ topics:
 homepage: "https://rule.codes"
 readme:
   family: E
+embedded-target: Dwarfstd Dwarf
 layer: standards
