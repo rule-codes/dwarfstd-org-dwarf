@@ -1,4 +1,4 @@
-extension DWARF.Line {
+extension Dwarfstd.DWARF.Line {
     /// Reads the directory and file name tables of a version 5 header, which describe their own entries as pairs
     /// of a content type and a form (section 6.2.4.1).
     internal struct Table {
@@ -8,10 +8,10 @@ extension DWARF.Line {
     }
 }
 
-extension DWARF.Line.Table {
+extension Dwarfstd.DWARF.Line.Table {
     /// One table: its entry format, its count and its entries. An entry's `DW_LNCT_path` is its name and its
     /// `DW_LNCT_directory_index` its directory; other content is read and dropped.
-    func entries(_ reader: inout DWARF.Reader) throws(DWARF.Error) -> [DWARF.Line.File] {
+    func entries(_ reader: inout Dwarfstd.DWARF.Reader) throws(Dwarfstd.DWARF.Error) -> [Dwarfstd.DWARF.Line.File] {
         let formatCount = Int(try reader.byte())
         var format: [(content: UInt64, form: UInt64)] = []
         while format.count < formatCount {
@@ -19,7 +19,7 @@ extension DWARF.Line.Table {
         }
         let count = try reader.count()
         guard !format.isEmpty || count == 0 else { throw .truncated }
-        var entries: [DWARF.Line.File] = []
+        var entries: [Dwarfstd.DWARF.Line.File] = []
         entries.reserveCapacity(count)
         while entries.count < count {
             var name = ""
@@ -31,7 +31,7 @@ extension DWARF.Line.Table {
                 default: break
                 }
             }
-            entries.append(DWARF.Line.File(name: name, directory: directory))
+            entries.append(Dwarfstd.DWARF.Line.File(name: name, directory: directory))
         }
         return entries
     }
@@ -42,11 +42,11 @@ extension DWARF.Line.Table {
         case other
     }
 
-    private func value(_ form: UInt64, _ reader: inout DWARF.Reader) throws(DWARF.Error) -> Value {
+    private func value(_ form: UInt64, _ reader: inout Dwarfstd.DWARF.Reader) throws(Dwarfstd.DWARF.Error) -> Value {
         switch form {
         case 0x08: return .string(try reader.string())
-        case 0x1F: return .string(try DWARF.Reader.string(in: lineStrings, at: try reader.integer(width: offsetSize)))
-        case 0x0E: return .string(try DWARF.Reader.string(in: strings, at: try reader.integer(width: offsetSize)))
+        case 0x1F: return .string(try Dwarfstd.DWARF.Reader.string(in: lineStrings, at: try reader.integer(width: offsetSize)))
+        case 0x0E: return .string(try Dwarfstd.DWARF.Reader.string(in: strings, at: try reader.integer(width: offsetSize)))
         case 0x0B: return .number(try reader.integer(width: 1))
         case 0x05: return .number(try reader.integer(width: 2))
         case 0x06: return .number(try reader.integer(width: 4))

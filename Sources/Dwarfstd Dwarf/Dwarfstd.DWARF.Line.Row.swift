@@ -1,4 +1,4 @@
-extension DWARF.Line {
+extension Dwarfstd.DWARF.Line {
     /// A row of the line number matrix: the state of the line program each time it appends one.
     public struct Row: Sendable, Hashable {
         /// The address of the instruction, as the program sets it; in a relocatable object that is before relocation.

@@ -1,4 +1,4 @@
-extension DWARF {
+extension Dwarfstd.DWARF {
     public enum Error: Swift.Error, Sendable, Hashable {
         /// The bytes end before a structure they describe.
         case truncated

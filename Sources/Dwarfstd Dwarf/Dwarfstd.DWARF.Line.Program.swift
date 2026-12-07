@@ -1,4 +1,4 @@
-extension DWARF.Line {
+extension Dwarfstd.DWARF.Line {
     /// One line number program of a `.debug_line` section: its header's tables and the rows it produces.
     public struct Program: Sendable, Hashable {
         public let version: UInt16
@@ -19,7 +19,7 @@ extension DWARF.Line {
     }
 }
 
-extension DWARF.Line.Program {
+extension Dwarfstd.DWARF.Line.Program {
     /// Every line program of a `.debug_line` section, in order.
     ///
     /// - Parameters:
@@ -30,8 +30,8 @@ extension DWARF.Line.Program {
         in section: [UInt8],
         lineStrings: [UInt8] = [],
         strings: [UInt8] = []
-    ) throws(DWARF.Error) -> [Self] {
-        var reader = DWARF.Reader(section)
+    ) throws(Dwarfstd.DWARF.Error) -> [Self] {
+        var reader = Dwarfstd.DWARF.Reader(section)
         var programs: [Self] = []
         while reader.remaining > 0 {
             programs.append(try read(&reader, lineStrings: lineStrings, strings: strings))
@@ -41,10 +41,10 @@ extension DWARF.Line.Program {
 
     /// Reads the program at the reader's position and leaves the reader after it.
     private static func read(
-        _ outer: inout DWARF.Reader,
+        _ outer: inout Dwarfstd.DWARF.Reader,
         lineStrings: [UInt8],
         strings: [UInt8]
-    ) throws(DWARF.Error) -> Self {
+    ) throws(Dwarfstd.DWARF.Error) -> Self {
         var offsetSize = 4
         var length = try outer.integer(width: 4)
         if length == 0xFFFF_FFFF {
@@ -77,19 +77,19 @@ extension DWARF.Line.Program {
         reader.position += count
 
         let directories: [String]
-        var files: [DWARF.Line.File]
+        var files: [Dwarfstd.DWARF.Line.File]
         if version >= 5 {
-            let table = DWARF.Line.Table(offsetSize: offsetSize, lineStrings: lineStrings, strings: strings)
+            let table = Dwarfstd.DWARF.Line.Table(offsetSize: offsetSize, lineStrings: lineStrings, strings: strings)
             directories = try table.entries(&reader).map(\.name)
             files = try table.entries(&reader)
         } else {
             directories = [""] + (try legacyDirectories(&reader))
-            files = [DWARF.Line.File(name: "", directory: 0)] + (try legacyFiles(&reader))
+            files = [Dwarfstd.DWARF.Line.File(name: "", directory: 0)] + (try legacyFiles(&reader))
         }
 
         reader.position = start
-        var machine = DWARF.Line.Machine(
-            DWARF.Line.Header(
+        var machine = Dwarfstd.DWARF.Line.Machine(
+            Dwarfstd.DWARF.Line.Header(
                 version: version,
                 minimumInstructionLength: minimumInstructionLength,
                 defaultIsStatement: defaultIsStatement,
@@ -104,7 +104,7 @@ extension DWARF.Line.Program {
     }
 
     /// The include directories before version 5: strings up to an empty one.
-    private static func legacyDirectories(_ reader: inout DWARF.Reader) throws(DWARF.Error) -> [String] {
+    private static func legacyDirectories(_ reader: inout Dwarfstd.DWARF.Reader) throws(Dwarfstd.DWARF.Error) -> [String] {
         var directories: [String] = []
         while true {
             let directory = try reader.string()
@@ -114,15 +114,15 @@ extension DWARF.Line.Program {
     }
 
     /// The file names before version 5: name, directory, time and length, up to an empty name.
-    private static func legacyFiles(_ reader: inout DWARF.Reader) throws(DWARF.Error) -> [DWARF.Line.File] {
-        var files: [DWARF.Line.File] = []
+    private static func legacyFiles(_ reader: inout Dwarfstd.DWARF.Reader) throws(Dwarfstd.DWARF.Error) -> [Dwarfstd.DWARF.Line.File] {
+        var files: [Dwarfstd.DWARF.Line.File] = []
         while true {
             let name = try reader.string()
             if name.isEmpty { return files }
             let directory = try reader.unsigned()
             _ = try reader.unsigned()
             _ = try reader.unsigned()
-            files.append(DWARF.Line.File(name: name, directory: directory))
+            files.append(Dwarfstd.DWARF.Line.File(name: name, directory: directory))
         }
     }
 }

@@ -1,4 +1,4 @@
-extension DWARF.Line {
+extension Dwarfstd.DWARF.Line {
     /// The fields of a line program header that drive its opcodes (section 6.2.4).
     internal struct Header {
         let version: UInt16

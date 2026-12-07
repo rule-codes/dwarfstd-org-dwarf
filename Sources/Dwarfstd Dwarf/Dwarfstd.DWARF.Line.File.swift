@@ -1,4 +1,4 @@
-extension DWARF.Line {
+extension Dwarfstd.DWARF.Line {
     /// An entry of a line program's file name table.
     public struct File: Sendable, Hashable {
         public let name: String

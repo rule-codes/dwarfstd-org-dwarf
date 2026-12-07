@@ -1,9 +1,9 @@
-import DWARF
+import Dwarfstd_Dwarf
 import Testing
 
-enum `DWARF.Line.Program Tests` {}
+enum `Dwarfstd.DWARF.Line.Program Tests` {}
 
-extension `DWARF.Line.Program Tests` {
+extension `Dwarfstd.DWARF.Line.Program Tests` {
     @Suite
     struct Test {
         @Suite struct Unit {}
@@ -11,7 +11,7 @@ extension `DWARF.Line.Program Tests` {
     }
 }
 
-extension `DWARF.Line.Program Tests` {
+extension `Dwarfstd.DWARF.Line.Program Tests` {
     static func le(_ value: UInt64, _ width: Int) -> [UInt8] {
         (0..<width).map { UInt8(truncatingIfNeeded: value >> (8 * $0)) }
     }
@@ -56,10 +56,10 @@ extension `DWARF.Line.Program Tests` {
     }
 }
 
-extension `DWARF.Line.Program Tests`.Test.Unit {
+extension `Dwarfstd.DWARF.Line.Program Tests`.Test.Unit {
     @Test
     func `a version 4 program gives its tables and rows`() throws {
-        let programs = try DWARF.Line.Program.all(in: `DWARF.Line.Program Tests`.four)
+        let programs = try Dwarfstd.DWARF.Line.Program.all(in: `Dwarfstd.DWARF.Line.Program Tests`.four)
         let program = try #require(programs.first)
         #expect(programs.count == 1)
         #expect(program.version == 4)
@@ -75,9 +75,9 @@ extension `DWARF.Line.Program Tests`.Test.Unit {
 
     @Test
     func `a version 5 program reads its tables through their forms`() throws {
-        let programs = try DWARF.Line.Program.all(
-            in: `DWARF.Line.Program Tests`.five,
-            lineStrings: `DWARF.Line.Program Tests`.lineStrings
+        let programs = try Dwarfstd.DWARF.Line.Program.all(
+            in: `Dwarfstd.DWARF.Line.Program Tests`.five,
+            lineStrings: `Dwarfstd.DWARF.Line.Program Tests`.lineStrings
         )
         let program = try #require(programs.first)
         #expect(program.version == 5)
@@ -90,49 +90,49 @@ extension `DWARF.Line.Program Tests`.Test.Unit {
 
     @Test
     func `the programs of a section are read one after another`() throws {
-        let section = `DWARF.Line.Program Tests`.four + `DWARF.Line.Program Tests`.five
-        let programs = try DWARF.Line.Program.all(in: section, lineStrings: `DWARF.Line.Program Tests`.lineStrings)
+        let section = `Dwarfstd.DWARF.Line.Program Tests`.four + `Dwarfstd.DWARF.Line.Program Tests`.five
+        let programs = try Dwarfstd.DWARF.Line.Program.all(in: section, lineStrings: `Dwarfstd.DWARF.Line.Program Tests`.lineStrings)
         #expect(programs.map(\.version) == [4, 5])
     }
 }
 
-extension `DWARF.Line.Program Tests`.Test.`Edge Case` {
+extension `Dwarfstd.DWARF.Line.Program Tests`.Test.`Edge Case` {
     @Test
     func `a program cut short is refused`() {
-        #expect(throws: DWARF.Error.truncated) {
-            try DWARF.Line.Program.all(in: Array(`DWARF.Line.Program Tests`.four.dropLast()))
+        #expect(throws: Dwarfstd.DWARF.Error.truncated) {
+            try Dwarfstd.DWARF.Line.Program.all(in: Array(`Dwarfstd.DWARF.Line.Program Tests`.four.dropLast()))
         }
     }
 
     @Test
     func `an unknown version is refused`() {
-        var bytes = `DWARF.Line.Program Tests`.four
+        var bytes = `Dwarfstd.DWARF.Line.Program Tests`.four
         bytes[4] = 6
-        #expect(throws: DWARF.Error.version(6)) { try DWARF.Line.Program.all(in: bytes) }
+        #expect(throws: Dwarfstd.DWARF.Error.version(6)) { try Dwarfstd.DWARF.Line.Program.all(in: bytes) }
     }
 
     @Test
     func `a line range of zero is refused`() {
-        var bytes = `DWARF.Line.Program Tests`.four
+        var bytes = `Dwarfstd.DWARF.Line.Program Tests`.four
         bytes[14] = 0
-        #expect(throws: DWARF.Error.range) { try DWARF.Line.Program.all(in: bytes) }
+        #expect(throws: Dwarfstd.DWARF.Error.range) { try Dwarfstd.DWARF.Line.Program.all(in: bytes) }
     }
 
     @Test
     func `a string offset past the string section is refused`() {
-        #expect(throws: DWARF.Error.truncated) {
-            try DWARF.Line.Program.all(in: `DWARF.Line.Program Tests`.five, lineStrings: [0])
+        #expect(throws: Dwarfstd.DWARF.Error.truncated) {
+            try Dwarfstd.DWARF.Line.Program.all(in: `Dwarfstd.DWARF.Line.Program Tests`.five, lineStrings: [0])
         }
     }
 
     @Test
     func `a file count past the header is refused, not allocated`() {
-        var bytes = `DWARF.Line.Program Tests`.five
+        var bytes = `Dwarfstd.DWARF.Line.Program Tests`.five
         let count = 4 + 2 + 2 + 4 + 18 + 4 + 8 + 7
         bytes.replaceSubrange(count..<(count + 1), with: [0xFF, 0xFF, 0xFF, 0xFF, 0x0F])
-        bytes.replaceSubrange(0..<4, with: `DWARF.Line.Program Tests`.le(UInt64(bytes.count - 4), 4))
-        #expect(throws: DWARF.Error.truncated) {
-            try DWARF.Line.Program.all(in: bytes, lineStrings: `DWARF.Line.Program Tests`.lineStrings)
+        bytes.replaceSubrange(0..<4, with: `Dwarfstd.DWARF.Line.Program Tests`.le(UInt64(bytes.count - 4), 4))
+        #expect(throws: Dwarfstd.DWARF.Error.truncated) {
+            try Dwarfstd.DWARF.Line.Program.all(in: bytes, lineStrings: `Dwarfstd.DWARF.Line.Program Tests`.lineStrings)
         }
     }
 }
