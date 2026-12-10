@@ -1,17 +1,14 @@
 extension Dwarfstd.DWARF.Line {
-    /// The state machine registers of section 6.2.2, and the rows it has appended.
     internal struct Machine {
         let header: Header
         var address: UInt64 = 0
         var file: UInt64 = 1
         var line: UInt64 = 1
         var column: UInt64 = 0
-        var isStatement: Bool
         var rows: [Row] = []
 
         init(_ header: Header) {
             self.header = header
-            self.isStatement = header.defaultIsStatement
         }
     }
 }
@@ -24,7 +21,6 @@ extension Dwarfstd.DWARF.Line.Machine {
                 file: file,
                 line: line,
                 column: column,
-                isStatement: isStatement,
                 isSequenceEnd: isSequenceEnd
             )
         )
@@ -35,14 +31,12 @@ extension Dwarfstd.DWARF.Line.Machine {
         file = 1
         line = 1
         column = 0
-        isStatement = header.defaultIsStatement
     }
 
     mutating func advance(operations: UInt64) {
         address &+= operations &* UInt64(header.minimumInstructionLength)
     }
 
-    /// Runs the opcodes from the reader's position to its end.
     mutating func run(
         _ reader: inout Dwarfstd.DWARF.Reader,
         files: inout [Dwarfstd.DWARF.Line.File]
@@ -79,16 +73,13 @@ extension Dwarfstd.DWARF.Line.Machine {
         case 5:
             column = try reader.unsigned()
 
-        case 6:
-            isStatement.toggle()
-
         case 8:
             advance(operations: UInt64((255 - header.opcodeBase) / header.lineRange))
 
         case 9:
             address &+= try reader.integer(width: 2)
 
-        case 7, 10, 11:
+        case 6, 7, 10, 11:
             break
 
         default:

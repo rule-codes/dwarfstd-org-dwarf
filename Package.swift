@@ -12,13 +12,22 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Dwarfstd Dwarf", targets: ["Dwarfstd Dwarf"])
+        .library(name: "Dwarfstd Dwarf", targets: ["Dwarfstd Dwarf"]),
+        .library(name: "Dwarfstd Dwarf Test Support", targets: ["Dwarfstd Dwarf Test Support"]),
     ],
     targets: [
         .target(name: "Dwarfstd Dwarf"),
+        .target(
+            name: "Dwarfstd Dwarf Test Support",
+            dependencies: [.target(name: "Dwarfstd Dwarf")],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Dwarfstd Dwarf Tests",
-            dependencies: [.target(name: "Dwarfstd Dwarf")]
+            dependencies: [
+                .target(name: "Dwarfstd Dwarf"),
+                .target(name: "Dwarfstd Dwarf Test Support"),
+            ]
         ),
     ],
     swiftLanguageModes: [.v6]

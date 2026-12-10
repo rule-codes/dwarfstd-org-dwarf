@@ -1,6 +1,4 @@
 extension Dwarfstd.DWARF.Line {
-    /// Reads the directory and file name tables of a version 5 header, which describe their own entries as pairs
-    /// of a content type and a form (section 6.2.4.1).
     internal struct Table {
         let offsetSize: Int
         let lineStrings: [UInt8]
@@ -9,8 +7,6 @@ extension Dwarfstd.DWARF.Line {
 }
 
 extension Dwarfstd.DWARF.Line.Table {
-    /// One table: its entry format, its count and its entries. An entry's `DW_LNCT_path` is its name and its
-    /// `DW_LNCT_directory_index` its directory; other content is read and dropped.
     func entries(_ reader: inout Dwarfstd.DWARF.Reader) throws(Dwarfstd.DWARF.Error) -> [Dwarfstd.DWARF.Line.File] {
         let formatCount = Int(try reader.byte())
         var format: [(content: UInt64, form: UInt64)] = []

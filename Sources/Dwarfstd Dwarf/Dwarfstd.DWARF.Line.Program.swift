@@ -1,12 +1,7 @@
 extension Dwarfstd.DWARF.Line {
-    /// One line number program of a `.debug_line` section: its header's tables and the rows it produces.
-    public struct Program: Sendable, Hashable {
+    @frozen public struct Program: Hashable {
         public let version: UInt16
-        /// The include directories. Before version 5, whose indices count from 1, entry 0 is empty: the
-        /// compilation directory, which only the compilation unit names.
         public let directories: [String]
-        /// The file names, indexed by a row's `file` in every version. Before version 5, whose file numbers count
-        /// from 1, entry 0 is empty.
         public let files: [File]
         public let rows: [Row]
 
@@ -20,12 +15,6 @@ extension Dwarfstd.DWARF.Line {
 }
 
 extension Dwarfstd.DWARF.Line.Program {
-    /// Every line program of a `.debug_line` section, in order.
-    ///
-    /// - Parameters:
-    ///   - section: the bytes of `.debug_line` (`__debug_line` in a Mach-O file).
-    ///   - lineStrings: the bytes of `.debug_line_str`, which version 5 names with `DW_FORM_line_strp`.
-    ///   - strings: the bytes of `.debug_str`, which version 5 names with `DW_FORM_strp`.
     public static func all(
         in section: [UInt8],
         lineStrings: [UInt8] = [],
@@ -39,7 +28,6 @@ extension Dwarfstd.DWARF.Line.Program {
         return programs
     }
 
-    /// Reads the program at the reader's position and leaves the reader after it.
     private static func read(
         _ outer: inout Dwarfstd.DWARF.Reader,
         lineStrings: [UInt8],
@@ -66,7 +54,7 @@ extension Dwarfstd.DWARF.Line.Program {
         let start = reader.position + Int(headerLength)
         let minimumInstructionLength = try reader.byte()
         if version >= 4 { try reader.skip(1) }
-        let defaultIsStatement = try reader.byte() != 0
+        try reader.skip(1)
         let lineBase = Int8(bitPattern: try reader.byte())
         let lineRange = try reader.byte()
         guard lineRange != 0 else { throw .range }
@@ -92,7 +80,6 @@ extension Dwarfstd.DWARF.Line.Program {
             Dwarfstd.DWARF.Line.Header(
                 version: version,
                 minimumInstructionLength: minimumInstructionLength,
-                defaultIsStatement: defaultIsStatement,
                 lineBase: lineBase,
                 lineRange: lineRange,
                 opcodeBase: opcodeBase,
@@ -103,7 +90,6 @@ extension Dwarfstd.DWARF.Line.Program {
         return Self(version: version, directories: directories, files: files, rows: machine.rows)
     }
 
-    /// The include directories before version 5: strings up to an empty one.
     private static func legacyDirectories(_ reader: inout Dwarfstd.DWARF.Reader) throws(Dwarfstd.DWARF.Error) -> [String] {
         var directories: [String] = []
         while true {
@@ -113,7 +99,6 @@ extension Dwarfstd.DWARF.Line.Program {
         }
     }
 
-    /// The file names before version 5: name, directory, time and length, up to an empty name.
     private static func legacyFiles(_ reader: inout Dwarfstd.DWARF.Reader) throws(Dwarfstd.DWARF.Error) -> [Dwarfstd.DWARF.Line.File] {
         var files: [Dwarfstd.DWARF.Line.File] = []
         while true {
