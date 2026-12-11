@@ -65,6 +65,10 @@ extension Dwarfstd.DWARF.Reader {
         return String(decoding: slice[..<zero], as: UTF8.self)
     }
 
+    func stringLength() -> Int? {
+        bytes[position..<end].firstIndex(of: 0).map { $0 - position }
+    }
+
     mutating func count() throws(Dwarfstd.DWARF.Error) -> Int {
         let count = try unsigned()
         guard count <= UInt64(remaining) else { throw .truncated }

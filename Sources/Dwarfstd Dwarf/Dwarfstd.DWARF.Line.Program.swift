@@ -22,6 +22,7 @@ extension Dwarfstd.DWARF.Line.Program {
     ) throws(Dwarfstd.DWARF.Error) -> [Self] {
         var reader = Dwarfstd.DWARF.Reader(section)
         var programs: [Self] = []
+        programs.reserveCapacity(units(in: reader))
         while reader.remaining > 0 {
             programs.append(try read(&reader, lineStrings: lineStrings, strings: strings))
         }
@@ -90,8 +91,24 @@ extension Dwarfstd.DWARF.Line.Program {
         return Self(version: version, directories: directories, files: files, rows: machine.rows)
     }
 
+    private static func units(in reader: Dwarfstd.DWARF.Reader) -> Int {
+        var reader = reader
+        var count = 0
+        do throws(Dwarfstd.DWARF.Error) {
+            while reader.remaining > 0 {
+                var length = try reader.integer(width: 4)
+                if length == 0xFFFF_FFFF { length = try reader.integer(width: 8) }
+                guard length <= UInt64(reader.remaining) else { return count }
+                reader.position += Int(length)
+                count += 1
+            }
+        } catch {}
+        return count
+    }
+
     private static func legacyDirectories(_ reader: inout Dwarfstd.DWARF.Reader) throws(Dwarfstd.DWARF.Error) -> [String] {
         var directories: [String] = []
+        directories.reserveCapacity(legacyEntries(in: reader, operands: 0))
         while true {
             let directory = try reader.string()
             if directory.isEmpty { return directories }
@@ -101,6 +118,7 @@ extension Dwarfstd.DWARF.Line.Program {
 
     private static func legacyFiles(_ reader: inout Dwarfstd.DWARF.Reader) throws(Dwarfstd.DWARF.Error) -> [Dwarfstd.DWARF.Line.File] {
         var files: [Dwarfstd.DWARF.Line.File] = []
+        files.reserveCapacity(legacyEntries(in: reader, operands: 3))
         while true {
             let name = try reader.string()
             if name.isEmpty { return files }
@@ -109,5 +127,18 @@ extension Dwarfstd.DWARF.Line.Program {
             _ = try reader.unsigned()
             files.append(Dwarfstd.DWARF.Line.File(name: name, directory: directory))
         }
+    }
+
+    private static func legacyEntries(in reader: Dwarfstd.DWARF.Reader, operands: Int) -> Int {
+        var reader = reader
+        var count = 0
+        do throws(Dwarfstd.DWARF.Error) {
+            while let length = reader.stringLength(), length > 0 {
+                reader.position += length + 1
+                for _ in 0..<operands { _ = try reader.unsigned() }
+                count += 1
+            }
+        } catch {}
+        return count
     }
 }

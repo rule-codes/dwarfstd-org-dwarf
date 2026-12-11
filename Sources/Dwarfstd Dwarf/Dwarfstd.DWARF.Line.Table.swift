@@ -10,6 +10,7 @@ extension Dwarfstd.DWARF.Line.Table {
     func entries(_ reader: inout Dwarfstd.DWARF.Reader) throws(Dwarfstd.DWARF.Error) -> [Dwarfstd.DWARF.Line.File] {
         let formatCount = Int(try reader.byte())
         var format: [(content: UInt64, form: UInt64)] = []
+        format.reserveCapacity(formatCount)
         while format.count < formatCount {
             format.append((try reader.unsigned(), try reader.unsigned()))
         }
